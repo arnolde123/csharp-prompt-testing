@@ -2,10 +2,15 @@ namespace DocgenBenchmark;
 
 public sealed class ReportPipelineException : Exception
 {
+    /// <summary>Initializes a new instance of the <see cref="ReportPipelineException"/> class with a specified error message.</summary>
+    /// <param name="message">The error message that explains the reason for the exception.</param>
     public ReportPipelineException(string message) : base(message)
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ReportPipelineException"/> class with a specified error message and a reference to the inner exception that is the cause of this exception.</summary>
+    /// <param name="message">The error message that explains the reason for the exception.</param>
+    /// <param name="innerException">The exception that is the cause of the current exception, or <see langword="null"/> if no inner exception is specified.</param>
     public ReportPipelineException(string message, Exception innerException) : base(message, innerException)
     {
     }
@@ -15,14 +20,25 @@ public sealed class ReportPipeline<T> where T : notnull
 {
     private readonly Func<T, CancellationToken, Task<string>> _formatLineAsync;
 
+    /// <summary>Initializes a new instance of the <see cref="ReportPipeline{T}"/> class with a specified formatting function.</summary>
+    /// <param name="formatLineAsync">A function that formats a line for the report asynchronously.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="formatLineAsync"/> is <see langword="null"/>.</exception>
     public ReportPipeline(Func<T, CancellationToken, Task<string>> formatLineAsync)
     {
         ArgumentNullException.ThrowIfNull(formatLineAsync);
         _formatLineAsync = formatLineAsync;
     }
 
+    /// <summary>Gets the count of the last processed items.</summary>
     public int LastProcessedCount { get; private set; }
 
+    /// <summary>Renders a report asynchronously from the specified items and writes it to the provided output.</summary>
+    /// <param name="items">The collection of items to render in the report.</param>
+    /// <param name="output">The <see cref="TextWriter"/> to write the report to.</param>
+    /// <param name="cancellationToken">A cancellation token to monitor for cancellation requests.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a message indicating the number of rendered lines.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="items"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ReportPipelineException">Thrown when formatting an item fails.</exception>
     public async Task<string> RenderReportAsync(
         IEnumerable<T> items,
         TextWriter output,
@@ -59,6 +75,13 @@ public sealed class ReportPipeline<T> where T : notnull
         return $"Rendered {LastProcessedCount} lines.";
     }
 
+    /// <summary>Renders a report asynchronously from the specified sources after projecting them to the target type.</summary>
+    /// <param name="sources">The collection of sources to project and render in the report.</param>
+    /// <param name="projector">A function that projects a source item to the target type.</param>
+    /// <param name="output">The <see cref="TextWriter"/> to write the report to.</param>
+    /// <param name="cancellationToken">A cancellation token to monitor for cancellation requests.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a message indicating the number of rendered lines.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="sources"/> or <paramref name="projector"/> is <see langword="null"/>.</exception>
     public Task<string> RenderMappedAsync<TSource>(
         IEnumerable<TSource> sources,
         Func<TSource, T> projector,
