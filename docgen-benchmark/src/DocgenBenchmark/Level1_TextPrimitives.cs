@@ -2,6 +2,9 @@ namespace DocgenBenchmark;
 
 public static class TextPrimitives
 {
+    /// <summary>Normalizes whitespace in the input string.</summary>
+    /// <param name="input">The input string to normalize, or <see langword="null"/> to return an empty string.</param>
+    /// <returns>The normalized string with single spaces between words and no leading or trailing spaces.</returns>
     public static string NormalizeWhitespace(string? input)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -39,6 +42,9 @@ public static class TextPrimitives
         return new string(buffer[..write]);
     }
 
+    /// <summary>Tries to parse a decimal from the given text using invariant culture.</summary>
+    /// <param name="text">The text to parse as a decimal.</param>
+    /// <returns>The parsed decimal value, or <see langword="null"/> if parsing fails.</returns>
     public static decimal? TryParseInvariantDecimal(ReadOnlySpan<char> text)
     {
         return decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var value)
@@ -46,6 +52,11 @@ public static class TextPrimitives
             : null;
     }
 
+    /// <summary>Clamps a value between a minimum and maximum.</summary>
+    /// <param name="value">The value to clamp.</param>
+    /// <param name="min">The minimum value.</param>
+    /// <param name="max">The maximum value.</param>
+    /// <returns>The clamped value, which is between the specified minimum and maximum.</returns>
     public static int Clamp(int value, int min, int max)
     {
         if (min > max)
