@@ -2,6 +2,10 @@ namespace DocgenBenchmark;
 
 public sealed class OrderLine
 {
+    /// <summary>Initializes a new instance of the <see cref="OrderLine"/> class.</summary>
+    /// <param name="sku">The stock keeping unit identifier.</param>
+    /// <param name="quantity">The quantity of the item, must be greater than zero.</param>
+    /// <param name="unitPrice">The price per unit of the item.</param>
     public OrderLine(string sku, int quantity, decimal unitPrice)
     {
         Sku = sku;
@@ -9,17 +13,27 @@ public sealed class OrderLine
         UnitPrice = unitPrice;
     }
 
+    /// <summary>Gets the stock keeping unit identifier.</summary>
     public string Sku { get; }
+
+    /// <summary>Gets the quantity of the item.</summary>
     public int Quantity { get; }
+
+    /// <summary>Gets the price per unit of the item.</summary>
     public decimal UnitPrice { get; }
 }
 
 public static class OrderPricing
 {
+    /// <summary>Represents the threshold for free shipping.</summary>
     public const decimal FreeShippingThreshold = 50m;
 
     private const decimal BulkDiscountPercent = 0.10m;
 
+    /// <summary>Calculates the total line amount for a given order line.</summary>
+    /// <param name="line">The order line to calculate the total for. Must not be <see langword="null"/>.</param>
+    /// <returns>The total amount for the line, or 0 if the quantity is less than or equal to zero.</returns>
+    /// <exception cref="System.ArgumentNullException">Thrown when <paramref name="line"/> is <see langword="null"/>.</exception>
     public static decimal LineTotal(OrderLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
@@ -32,6 +46,10 @@ public static class OrderPricing
         return checked(line.Quantity * line.UnitPrice);
     }
 
+    /// <summary>Calculates the subtotal for a collection of order lines.</summary>
+    /// <param name="lines">The collection of order lines to calculate the subtotal for. Must not be <see langword="null"/>.</param>
+    /// <returns>The subtotal amount for the lines.</returns>
+    /// <exception cref="System.ArgumentNullException">Thrown when <paramref name="lines"/> is <see langword="null"/>.</exception>
     public static decimal Subtotal(IReadOnlyCollection<OrderLine> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);
@@ -45,6 +63,13 @@ public static class OrderPricing
         return sum;
     }
 
+    /// <summary>Applies a bulk discount to the subtotal if applicable.</summary>
+    /// <param name="subtotal">The original subtotal amount.</param>
+    /// <param name="lines">The collection of order lines to check for bulk quantities. Must not be <see langword="null"/>.</param>
+    /// <param name="bulkQuantity">The minimum quantity required for a bulk discount, must be greater than or equal to 1.</param>
+    /// <returns>The subtotal after applying the bulk discount if applicable; otherwise, the original subtotal.</returns>
+    /// <exception cref="System.ArgumentNullException">Thrown when <paramref name="lines"/> is <see langword="null"/>.</exception>
+    /// <exception cref="System.ArgumentOutOfRangeException">Thrown when <paramref name="bulkQuantity"/> is less than 1.</exception>
     public static decimal ApplyBulkDiscount(decimal subtotal, IReadOnlyCollection<OrderLine> lines, int bulkQuantity)
     {
         ArgumentNullException.ThrowIfNull(lines);
@@ -76,6 +101,11 @@ public static class OrderPricing
         return subtotal * (1m - BulkDiscountPercent);
     }
 
+    /// <summary>Calculates the standard shipping cost based on the subtotal after discount.</summary>
+    /// <param name="subtotalAfterDiscount">The subtotal amount after any discounts have been applied.</param>
+    /// <param name="flatRate">The flat rate for shipping, must be non-negative.</param>
+    /// <returns>The shipping cost, which is zero if the subtotal meets the free shipping threshold; otherwise, the flat rate.</returns>
+    /// <exception cref="System.ArgumentOutOfRangeException">Thrown when <paramref name="flatRate"/> is negative.</exception>
     public static decimal StandardShipping(decimal subtotalAfterDiscount, decimal flatRate)
     {
         if (flatRate < 0m)
@@ -86,6 +116,10 @@ public static class OrderPricing
         return subtotalAfterDiscount >= FreeShippingThreshold ? 0m : flatRate;
     }
 
+    /// <summary>Describes the stock keeping unit identifiers for a collection of order lines.</summary>
+    /// <param name="lines">The collection of order lines to describe. Must not be <see langword="null"/>.</param>
+    /// <returns>A comma-separated string of stock keeping unit identifiers.</returns>
+    /// <exception cref="System.ArgumentNullException">Thrown when <paramref name="lines"/> is <see langword="null"/>.</exception>
     public static string DescribeSkus(IEnumerable<OrderLine> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);
